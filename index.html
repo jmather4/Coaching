@@ -617,6 +617,8 @@
   .shots-entry label{ font-size:12px; font-weight:700; text-align:center; }
   .shots-entry .se-team{ font-weight:700; font-size:13.5px; }
   .shots-entry input{ width:100%; box-sizing:border-box; }
+  .shots-entry.cols-3{ grid-template-columns:auto 1fr 1fr 1fr; }
+  .shot-line.rebound-line{ margin-top:10px; }
   .goal-log-row{
     display:flex; align-items:center; gap:8px; padding:5px 2px; font-size:12.5px; color: rgba(255,255,255,0.75);
   }
@@ -1371,7 +1373,7 @@ James	1	1	1	1"></textarea>
     </div>
     <h3>Rebounds</h3>
     <div class="hint u-16">After a save, block or woodwork: did someone follow in? "Rebound goals" are goals that came from a follow-in.</div>
-    <div class="shots-entry" style="grid-template-columns:auto 1fr 1fr 1fr;">
+    <div class="shots-entry cols-3">
       <span></span><label>Followed in</label><label>Not followed</label><label>Rebound goals</label>
       <span class="se-team">Us</span><input type="number" id="fxRbFolUs" min="0" value="0"><input type="number" id="fxRbMissUs" min="0" value="0"><input type="number" id="fxRbGoalUs" min="0" value="0">
       <span class="se-team">Them</span><input type="number" id="fxRbFolThem" min="0" value="0"><input type="number" id="fxRbMissThem" min="0" value="0"><input type="number" id="fxRbGoalThem" min="0" value="0">
@@ -1424,7 +1426,7 @@ James	1	1	1	1"></textarea>
           <button type="button" class="btn-shot" id="shotThemOffBtn">↗ Off target</button>
         </div>
         <div id="reboundPromptWrap"></div>
-        <div class="shot-line" id="timerReboundLine" style="margin-top:10px;"></div>
+        <div class="shot-line rebound-line" id="timerReboundLine"></div>
         <button type="button" class="btn-shot-undo is-hidden" id="shotUndoBtn">Undo last shot</button>
       </div>
     </div>
