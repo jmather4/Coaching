@@ -597,6 +597,26 @@
   }
   .scorer-picker button.cancel{ background:none; color: rgba(255,255,255,0.6); border-color:transparent; }
   .goal-log{ margin:8px 0 0; text-align:left; }
+  .shot-panel{ margin-top:12px; padding-top:10px; border-top:1px dashed rgba(255,255,255,0.2); }
+  .shot-line{ font-family: var(--font-display); font-weight:700; font-size:13px; color:#fff; margin-bottom:8px; letter-spacing:0.3px; }
+  .shot-line span{ opacity:0.7; font-weight:500; }
+  .shot-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .shot-col-label{ font-size:11px; font-weight:700; letter-spacing:0.4px; text-transform:uppercase; color:rgba(255,255,255,0.65); text-align:center; }
+  .btn-shot{ padding:10px 6px; border-radius:10px; cursor:pointer; font-weight:700; font-size:13px; font-family: var(--font-body);
+    background: rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.28); }
+  .btn-shot.us{ border-color: var(--gold); }
+  .rebound-prompt{ margin-top:10px; padding:10px; border-radius:10px; background:rgba(242,199,68,0.12); border:1px solid rgba(242,199,68,0.45); }
+  .rebound-prompt .rp-q{ font-size:13px; font-weight:700; color:#fff; margin-bottom:8px; }
+  .rebound-prompt .rp-btns{ display:flex; gap:6px; flex-wrap:wrap; }
+  .rebound-prompt button{ flex:1; padding:8px 6px; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer;
+    background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.3); font-family: var(--font-body); }
+  .rebound-prompt button.yes{ background: var(--gold); color: var(--pitch-dark); border-color: var(--gold); }
+  .rebound-prompt button.skip{ flex:0 0 auto; background:none; border-color:transparent; color:rgba(255,255,255,0.6); }
+  .btn-shot-undo{ margin-top:8px; background:none; border:none; color:rgba(255,255,255,0.7); font-size:12px; text-decoration:underline; cursor:pointer; }
+  .shots-entry{ display:grid; grid-template-columns:auto 1fr 1fr; gap:8px 10px; align-items:center; }
+  .shots-entry label{ font-size:12px; font-weight:700; text-align:center; }
+  .shots-entry .se-team{ font-weight:700; font-size:13.5px; }
+  .shots-entry input{ width:100%; box-sizing:border-box; }
   .goal-log-row{
     display:flex; align-items:center; gap:8px; padding:5px 2px; font-size:12.5px; color: rgba(255,255,255,0.75);
   }
@@ -1342,6 +1362,20 @@ James	1	1	1	1"></textarea>
     <h3>Scorers</h3>
     <div class="hint u-16">Only players in the squad show here — set the squad first if this list looks empty.</div>
     <div id="resultScorersList"></div>
+    <h3>Shots</h3>
+    <div class="hint u-16">Totals including goals. Logged live from the Match Timer if you used it — leave at 0 if not tracked.</div>
+    <div class="shots-entry">
+      <span></span><label>Shots</label><label>On target</label>
+      <span class="se-team">Us</span><input type="number" id="fxShotsUs" min="0" value="0"><input type="number" id="fxOnUs" min="0" value="0">
+      <span class="se-team">Them</span><input type="number" id="fxShotsThem" min="0" value="0"><input type="number" id="fxOnThem" min="0" value="0">
+    </div>
+    <h3>Rebounds</h3>
+    <div class="hint u-16">After a save, block or woodwork: did someone follow in? "Rebound goals" are goals that came from a follow-in.</div>
+    <div class="shots-entry" style="grid-template-columns:auto 1fr 1fr 1fr;">
+      <span></span><label>Followed in</label><label>Not followed</label><label>Rebound goals</label>
+      <span class="se-team">Us</span><input type="number" id="fxRbFolUs" min="0" value="0"><input type="number" id="fxRbMissUs" min="0" value="0"><input type="number" id="fxRbGoalUs" min="0" value="0">
+      <span class="se-team">Them</span><input type="number" id="fxRbFolThem" min="0" value="0"><input type="number" id="fxRbMissThem" min="0" value="0"><input type="number" id="fxRbGoalThem" min="0" value="0">
+    </div>
     <h3>Player of the Week</h3>
     <select id="fxPotmSelect"></select>
     <div id="fxCaptainWrap">
@@ -1380,6 +1414,19 @@ James	1	1	1	1"></textarea>
       </div>
       <div class="is-hidden" id="timerScorerPicker"></div>
       <div id="timerGoalLog"></div>
+      <div class="shot-panel">
+        <div class="shot-line" id="timerShotLine"></div>
+        <div class="shot-grid">
+          <div class="shot-col-label">Us</div><div class="shot-col-label">Them</div>
+          <button type="button" class="btn-shot us" id="shotUsOnBtn">🎯 On target</button>
+          <button type="button" class="btn-shot" id="shotThemOnBtn">🎯 On target</button>
+          <button type="button" class="btn-shot us" id="shotUsOffBtn">↗ Off target</button>
+          <button type="button" class="btn-shot" id="shotThemOffBtn">↗ Off target</button>
+        </div>
+        <div id="reboundPromptWrap"></div>
+        <div class="shot-line" id="timerReboundLine" style="margin-top:10px;"></div>
+        <button type="button" class="btn-shot-undo is-hidden" id="shotUndoBtn">Undo last shot</button>
+      </div>
     </div>
     <div id="pitchViewWrap"></div>
     <div class="hint u-19">Tap a player on the pitch above to bring them off, or a bench player to bring them on. If the pitch is full, tap a bench player then tap who they're replacing. The list below still works too, and lets you fine-tune position any time — nothing loses its time when you do.</div>
@@ -3264,6 +3311,8 @@ function renderGamesList(){
         <div class="gc-body" style="display:${isOpen ? 'block' : 'none'};">
           <div class="gc-row"><b>Played:</b> ${squad.length} — ${escapeHtml(squad.join(', '))}</div>
           <div class="gc-row"><b>Scorers:</b> ${scorersList || '—'}</div>
+          ${hasShotData(g) ? `<div class="gc-row"><b>Shots:</b> ${escapeHtml(shotLineText(g))}</div>` : ''}
+          ${hasReboundData(g) ? `<div class="gc-row"><b>Rebounds:</b> ${escapeHtml(reboundLineText(g))}</div>` : ''}
           <div class="gc-row"><b>Player of the Week:</b> ${g.potm ? escapeHtml(g.potm) : '—'}</div>
           ${activeGamesTeam === 'meerkats' ? `<div class="gc-row"><b>Captain:</b> ${g.captain ? escapeHtml(g.captain) : '—'}</div>` : ''}
           ${g.notes ? `<div class="gc-notes">${escapeHtml(g.notes)}</div>` : ''}
@@ -4770,6 +4819,8 @@ function renderFixtures(){
         ${roster.length ? `<div class="fixture-meta"><b>Availability:</b> ${ay} yes · ${an} no · ${at} tbc</div>` : ''}
         <div class="fixture-meta"><b>Squad:</b> ${hasSquad ? (f.squad||[]).length+' selected' : 'not set'}</div>
         ${hasResult ? `<div class="fixture-meta">${scorersList ? '<b>Scorers:</b> '+scorersList : ''}${f.potm ? ' · <b>POTW:</b> '+escapeHtml(f.potm) : ''}${(activeFixtureTeam==='meerkats' && f.captain) ? ' · <b>Capt:</b> '+escapeHtml(f.captain) : ''}</div>` : ''}
+        ${hasShotData(f) ? `<div class="fixture-meta"><b>Shots:</b> ${escapeHtml(shotLineText(f))}</div>` : ''}
+        ${hasReboundData(f) ? `<div class="fixture-meta"><b>Rebounds:</b> ${escapeHtml(reboundLineText(f))}</div>` : ''}
         ${hasTimerData ? `<div class="fixture-meta">${f.timer.running ? '⏱ Timer running' : (f.timer.finalized ? '⏱ Playing time logged' : '⏱ Timer paused, not finalised')}</div>` : ''}
         ${f.notes ? `<div class="gc-notes">${escapeHtml(f.notes)}</div>` : ''}
         ${matchReportHtml(f, activeFixtureTeam)}
@@ -5077,6 +5128,15 @@ function openFixtureResult(id){
   document.getElementById('fxScoreUs').value = f.scoreUs || 0;
   document.getElementById('fxScoreThem').value = f.scoreThem || 0;
   document.getElementById('fxResultNotes').value = f.notes || '';
+  const st = hasShotData(f) ? shotTotals(f) : { usShots:0, usOn:0, themShots:0, themOn:0 };
+  document.getElementById('fxShotsUs').value = st.usShots;
+  document.getElementById('fxOnUs').value = st.usOn;
+  document.getElementById('fxShotsThem').value = st.themShots;
+  document.getElementById('fxOnThem').value = st.themOn;
+  const rb = f.rebounds || {};
+  [['fxRbFolUs','us','followed'],['fxRbMissUs','us','missed'],['fxRbGoalUs','us','goals'],
+   ['fxRbFolThem','them','followed'],['fxRbMissThem','them','missed'],['fxRbGoalThem','them','goals']]
+    .forEach(([id,k,fld]) => { document.getElementById(id).value = (rb[k] && rb[k][fld]) || 0; });
   resultScorersDraft = {...(f.scorers||{})};
   resultPotmDraft = f.potm || '';
   resultCaptainDraft = f.captain || '';
@@ -5141,6 +5201,27 @@ document.getElementById('resultSave').onclick = () => {
   if(activeFixtureTeam === 'meerkats') f.captain = resultCaptainDraft || '';
   f.notes = notes;
   f.played = true;
+
+  // Shots: entered as totals (incl. goals), stored as non-goal counts.
+  const num = id => Math.max(0, parseInt(document.getElementById(id).value, 10) || 0);
+  const shUs = num('fxShotsUs'), onUs = num('fxOnUs'), shThem = num('fxShotsThem'), onThem = num('fxOnThem');
+  if(shUs || onUs || shThem || onThem || f.shots){
+    const split = (shots, on, goals) => {
+      const onT = Math.max(on, goals);            // goals are always on target
+      const tot = Math.max(shots, onT);           // can't have fewer shots than on target
+      return { on: onT - goals, off: tot - onT };
+    };
+    const adjusted = (shUs < Math.max(onUs, scoreUs)) || (onUs < scoreUs) || (shThem < Math.max(onThem, scoreThem)) || (onThem < scoreThem);
+    f.shots = { us: split(shUs, onUs, scoreUs), them: split(shThem, onThem, scoreThem) };
+    if(adjusted && (shUs || onUs || shThem || onThem)) showToast('Shots adjusted so goals count as on target', 3000);
+  }
+  const rbVals = ['fxRbFolUs','fxRbMissUs','fxRbGoalUs','fxRbFolThem','fxRbMissThem','fxRbGoalThem'].map(num);
+  if(rbVals.some(v=>v) || f.rebounds){
+    f.rebounds = {
+      us:   { followed: rbVals[0], missed: rbVals[1], goals: Math.min(rbVals[2], scoreUs) },
+      them: { followed: rbVals[3], missed: rbVals[4], goals: Math.min(rbVals[5], scoreThem) },
+    };
+  }
 
   let leagueMsg = '';
   if(!f.friendly && !alreadyApplied){
@@ -5213,8 +5294,58 @@ function ensureTimer(f){
   if(!f.timer) f.timer = { running:false, accumulatedSeconds:0, lastStartedAt:null, stints:[], lastPosition:{}, finalized:false, half:1, goals:[] };
   if(f.timer.half === undefined) f.timer.half = 1;
   if(!f.timer.goals) f.timer.goals = [];
+  if(!f.timer.shots) f.timer.shots = [];
   return f.timer;
 }
+
+// ---- Shot log ----
+// f.shots stores NON-goal shots only: { us:{on,off}, them:{on,off} }.
+// Goals always count as a shot on target, so totals are derived from
+// score + these counts. That way logging a goal never needs a second tap,
+// and editing the score can't leave shots lower than goals.
+function ensureShots(f){
+  if(!f.shots) f.shots = { us:{on:0, off:0}, them:{on:0, off:0} };
+  ['us','them'].forEach(k=>{ f.shots[k] = f.shots[k] || {on:0, off:0}; f.shots[k].on = f.shots[k].on||0; f.shots[k].off = f.shots[k].off||0; });
+  return f.shots;
+}
+function hasShotData(f){
+  const s = f.shots;
+  return !!(s && ((s.us&&(s.us.on||s.us.off)) || (s.them&&(s.them.on||s.them.off))));
+}
+function shotTotals(f){
+  const s = f.shots || {};
+  const us = s.us || {}, them = s.them || {};
+  const usOn = (f.scoreUs||0) + (us.on||0), themOn = (f.scoreThem||0) + (them.on||0);
+  return { usShots: usOn + (us.off||0), usOn, themShots: themOn + (them.off||0), themOn };
+}
+function shotLineText(f){
+  const t = shotTotals(f);
+  return `${t.usShots} (${t.usOn} on) – ${t.themShots} (${t.themOn} on)`;
+}
+
+// ---- Rebounds / follow-ins ----
+// f.rebounds = { us:{followed, missed, goals}, them:{followed, missed, goals} }
+// followed/missed: after an on-target shot that didn't go in, did anyone follow up.
+// goals: goals that came from a follow-in.
+function ensureRebounds(f){
+  if(!f.rebounds) f.rebounds = {};
+  ['us','them'].forEach(k=>{ const r = f.rebounds[k] = f.rebounds[k] || {}; r.followed=r.followed||0; r.missed=r.missed||0; r.goals=r.goals||0; });
+  return f.rebounds;
+}
+function hasReboundData(f){
+  const r = f.rebounds; if(!r) return false;
+  return ['us','them'].some(k => r[k] && (r[k].followed || r[k].missed || r[k].goals));
+}
+function reboundSideText(r){
+  r = r || {};
+  const chances = (r.followed||0) + (r.missed||0);
+  return `${r.followed||0}/${chances} followed${r.goals ? ` · ${r.goals} goal${r.goals===1?'':'s'}` : ''}`;
+}
+function reboundLineText(f){
+  const r = f.rebounds || {};
+  return `Us ${reboundSideText(r.us)} | Them ${reboundSideText(r.them)}`;
+}
+let reboundPending = null; // { kind:'shot'|'goal', team, id }
 
 function firstName(name){
   return (name||'').trim().split(/\s+/)[0] || name;
@@ -5286,6 +5417,7 @@ function logGoal(team, player){
   persistFixtures();
   renderTimerSheet();
   showToast(team==='us' ? `Goal! ${player ? player+' — ' : ''}${f.scoreUs}-${f.scoreThem}` : `Goal against — ${f.scoreUs}-${f.scoreThem}`, 3000);
+  return goal.id;
 }
 
 function undoGoal(goalId){
@@ -5296,6 +5428,8 @@ function undoGoal(goalId){
   if(idx===-1) return;
   const g = t.goals[idx];
   t.goals.splice(idx,1);
+  if(g.rebound){ const r = ensureRebounds(f); r[g.team].goals = Math.max(0, r[g.team].goals - 1); }
+  if(reboundPending && reboundPending.id === goalId) reboundPending = null;
   if(g.team==='us'){
     f.scoreUs = Math.max(0, (f.scoreUs||0) - 1);
     if(g.player && f.scorers && f.scorers[g.player]){
@@ -5308,6 +5442,56 @@ function undoGoal(goalId){
   persistFixtures();
   renderTimerSheet();
   showToast('Goal removed');
+}
+
+function logShot(team, onTarget){
+  const f = currentTimerFixture();
+  if(!f) return;
+  const t = ensureTimer(f);
+  const s = ensureShots(f);
+  s[team][onTarget ? 'on' : 'off'] += 1;
+  const shotId = 'sh-'+Date.now()+'-'+Math.floor(Math.random()*1000);
+  t.shots.push({ id:shotId, team, onTarget, sec: getElapsedSeconds(f) });
+  reboundPending = onTarget ? { kind:'shot', team, id:shotId } : null;
+  persistFixtures();
+  renderTimerSheet();
+  showToast(`${team==='us' ? 'Our' : 'Their'} shot ${onTarget ? 'on' : 'off'} target`, 1500);
+}
+function undoLastShot(){
+  const f = currentTimerFixture();
+  if(!f) return;
+  const t = ensureTimer(f);
+  const last = t.shots.pop();
+  if(!last) return;
+  if(last.rebound){ const r = ensureRebounds(f); const rk = last.rebound==='followed' ? 'followed' : 'missed'; r[last.team][rk] = Math.max(0, r[last.team][rk] - 1); }
+  if(reboundPending && reboundPending.id === last.id) reboundPending = null;
+  const s = ensureShots(f);
+  const k = last.onTarget ? 'on' : 'off';
+  s[last.team][k] = Math.max(0, s[last.team][k] - 1);
+  persistFixtures();
+  renderTimerSheet();
+  showToast('Shot removed');
+}
+
+function answerRebound(answer){
+  const f = currentTimerFixture();
+  const pend = reboundPending;
+  reboundPending = null;
+  if(!f || !pend || answer === 'skip'){ renderTimerSheet(); return; }
+  const t = ensureTimer(f);
+  const r = ensureRebounds(f);
+  if(pend.kind === 'shot'){
+    const ev = t.shots.find(x=>x.id===pend.id);
+    if(ev && !ev.rebound){
+      ev.rebound = answer; // 'followed' | 'missed'
+      r[pend.team][answer] += 1;
+    }
+  } else if(pend.kind === 'goal' && answer === 'yes'){
+    const g = t.goals.find(x=>x.id===pend.id);
+    if(g && !g.rebound){ g.rebound = true; r[pend.team].goals += 1; }
+  }
+  persistFixtures();
+  renderTimerSheet();
 }
 
 // Fast substitution flow driven by tapping the pitch view directly, rather
@@ -5630,6 +5814,25 @@ function renderTimerSheet(){
   startBtn.textContent = t.running ? 'Pause' : (t.accumulatedSeconds > 0 ? 'Resume' : 'Start');
 
   document.getElementById('timerScoreLine').textContent = `${f.scoreUs||0} – ${f.scoreThem||0}`;
+  document.getElementById('timerShotLine').innerHTML = `Shots ${escapeHtml(shotLineText(f))} <span>· goals count as on target</span>`;
+  document.getElementById('shotUndoBtn').classList.toggle('is-hidden', t.shots.length === 0);
+  document.getElementById('timerReboundLine').innerHTML = hasReboundData(f) ? `Rebounds <span>· ${escapeHtml(reboundLineText(f))}</span>` : '';
+  const rpWrap = document.getElementById('reboundPromptWrap');
+  if(reboundPending){
+    const us = reboundPending.team === 'us';
+    let q, btns;
+    if(reboundPending.kind === 'shot'){
+      q = us ? 'Saved/blocked — did we follow in?' : 'Our keeper saved — did they follow in?';
+      btns = `<button class="yes" data-a="followed">🔁 ${us ? 'Followed in' : 'They followed'}</button><button data-a="missed">${us ? 'Nobody followed' : 'We cleared it'}</button>`;
+    } else {
+      q = us ? 'Was that goal from a follow-in?' : 'Did they score from a follow-in?';
+      btns = `<button class="yes" data-a="yes">🔁 Yes, rebound</button><button data-a="skip">No</button>`;
+    }
+    rpWrap.innerHTML = `<div class="rebound-prompt"><div class="rp-q">${q}</div><div class="rp-btns">${btns}<button class="skip" data-a="skip">Skip</button></div></div>`;
+    rpWrap.querySelectorAll('button[data-a]').forEach(b=>{ b.onclick = () => answerRebound(b.dataset.a); });
+  } else {
+    rpWrap.innerHTML = '';
+  }
   const goalLogEl = document.getElementById('timerGoalLog');
   if(t.goals.length === 0){
     goalLogEl.innerHTML = '';
@@ -5692,7 +5895,16 @@ function renderTimerSheet(){
   });
 }
 
-document.getElementById('timerGoalThemBtn').onclick = () => logGoal('them', null);
+document.getElementById('timerGoalThemBtn').onclick = () => {
+  reboundPending = null;
+  const id = logGoal('them', null);
+  if(id){ reboundPending = { kind:'goal', team:'them', id }; renderTimerSheet(); }
+};
+document.getElementById('shotUsOnBtn').onclick = () => logShot('us', true);
+document.getElementById('shotUsOffBtn').onclick = () => logShot('us', false);
+document.getElementById('shotThemOnBtn').onclick = () => logShot('them', true);
+document.getElementById('shotThemOffBtn').onclick = () => logShot('them', false);
+document.getElementById('shotUndoBtn').onclick = () => undoLastShot();
 document.getElementById('timerGoalUsBtn').onclick = () => {
   const f = currentTimerFixture();
   if(!f) return;
@@ -5704,7 +5916,9 @@ document.getElementById('timerGoalUsBtn').onclick = () => {
     + `<button data-name="">Not sure</button><button class="cancel" id="scorerCancel">Cancel</button>`;
   picker.querySelectorAll('button[data-name]').forEach(btn=>{
     btn.onclick = () => {
-      logGoal('us', btn.dataset.name || null);
+      reboundPending = null;
+      const gid = logGoal('us', btn.dataset.name || null);
+      if(gid){ reboundPending = { kind:'goal', team:'us', id:gid }; renderTimerSheet(); }
       picker.style.display = 'none';
       picker.innerHTML = '';
     };
@@ -5716,7 +5930,8 @@ document.getElementById('timerStartPauseBtn').onclick = () => toggleTimerRunning
 document.getElementById('timerResetBtn').onclick = () => {
   const f = currentTimerFixture();
   if(!f) return;
-  f.timer = { running:false, accumulatedSeconds:0, lastStartedAt:null, stints:[], lastPosition:{}, finalized:false, half:1, goals:[] };
+  f.timer = { running:false, accumulatedSeconds:0, lastStartedAt:null, stints:[], lastPosition:{}, finalized:false, half:1, goals:[], shots:[] };
+  reboundPending = null;
   stopTimerTick();
   persistFixtures();
   renderTimerSheet();
@@ -5951,6 +6166,34 @@ function renderSummary(){
 
     html += summarySection('appearances', `Match Appearances (${totalGames} game${totalGames===1?'':'s'} logged)`,
       appearances.map(a => `<div class="summary-row"><span class="sr-name">${escapeHtml(a.name)}</span><span class="sr-val">${a.n}/${totalGames}</span></div>`).join(''));
+    const shotGames = playedGames.filter(hasShotData);
+    if(shotGames.length){
+      const tot = shotGames.reduce((a,g)=>{ const t=shotTotals(g); a.us+=t.usShots; a.usOn+=t.usOn; a.them+=t.themShots; a.themOn+=t.themOn; a.gf+=(g.scoreUs||0); a.ga+=(g.scoreThem||0); return a; }, {us:0,usOn:0,them:0,themOn:0,gf:0,ga:0});
+      const n = shotGames.length;
+      const avg = x => (x/n).toFixed(1);
+      const pct = (a,b) => b ? Math.round(100*a/b)+'%' : '—';
+      const row = (label, us, them) => `<div class="summary-row"><span class="sr-name">${label}</span><span class="sr-val">${us} – ${them}</span></div>`;
+      const recent = shotGames.slice().sort((a,b)=> (b.date||'').localeCompare(a.date||'')).slice(0,6)
+        .map(g => `<div class="summary-row"><span class="sr-name">${escapeHtml(formatDateShort(g.date) + (g.opponent ? ' v ' + g.opponent : ''))}</span><span class="sr-val">${escapeHtml(shotLineText(g))}</span></div>`).join('');
+      html += summarySection('shots', `Shots — us v them (${n} game${n===1?'':'s'} tracked)`,
+        row('Shots per game', avg(tot.us), avg(tot.them))
+        + row('On target per game', avg(tot.usOn), avg(tot.themOn))
+        + row('Accuracy (on target %)', pct(tot.usOn, tot.us), pct(tot.themOn, tot.them))
+        + row('Conversion (goals per shot)', pct(tot.gf, tot.us), pct(tot.ga, tot.them))
+        + `<div class="summary-row"><span class="sr-name"><b>Recent games</b></span></div>` + recent);
+    }
+    const rbGames = playedGames.filter(hasReboundData);
+    if(rbGames.length){
+      const z = () => ({followed:0, missed:0, goals:0});
+      const agg = rbGames.reduce((a,g)=>{ ['us','them'].forEach(k=>{ const r=(g.rebounds||{})[k]||{}; a[k].followed+=r.followed||0; a[k].missed+=r.missed||0; a[k].goals+=r.goals||0; }); return a; }, {us:z(), them:z()});
+      const rate = r => { const c = r.followed + r.missed; return c ? Math.round(100*r.followed/c)+'% ('+r.followed+'/'+c+')' : '—'; };
+      const n = rbGames.length;
+      const row = (label, us, them) => `<div class="summary-row"><span class="sr-name">${label}</span><span class="sr-val">${us} – ${them}</span></div>`;
+      html += summarySection('rebounds', `Rebounds — us v them (${n} game${n===1?'':'s'} tracked)`,
+        row('Follow-in rate', rate(agg.us), rate(agg.them))
+        + row('Rebound goals', agg.us.goals, agg.them.goals)
+        + row('Rebound chances per game', ((agg.us.followed+agg.us.missed)/n).toFixed(1), ((agg.them.followed+agg.them.missed)/n).toFixed(1)));
+    }
     html += summarySection('goals', 'Goalscorers',
       goals.length ? goals.map(g => `<div class="summary-row"><span class="sr-name">${escapeHtml(g.name)}</span><span class="sr-val">${g.n}</span></div>`).join('') : `<div class="summary-row"><span class="sr-name">No goals logged yet</span></div>`);
     const gameLabel = g => formatDateShort(g.date) + (g.opponent ? ' v ' + g.opponent : '');
